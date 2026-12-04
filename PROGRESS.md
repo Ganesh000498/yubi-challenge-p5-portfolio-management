@@ -76,5 +76,6 @@ A fresh session must be able to resume from AGENTS.md + this file alone.
 - Phase 6: 316b8160174c59eda60e5462ee252019052a00c9 (pushed to origin/main).
 - Phase 7: 3d3858f (pushed to origin/main).
 - Phase 8: 3894931 (code) + 45bf8a4 (docs) (pushed to origin/main).
-- Final HEAD at submission: 45bf8a4059cd791309aa2fed4c4bc4f3a9634f78.
+- Final HEAD at submission: 687c96b773c0fcad23641d2925c2ec1ed406b40b (docs-only after d3ec342).
+- SUBMISSION target commit (Dockerfile PATH fix): d3ec34236c14328e53dc52524326ea36c9a982ba.
 - Push command (user runs): `git push origin main`
