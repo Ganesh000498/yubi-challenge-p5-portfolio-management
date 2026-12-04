@@ -191,7 +191,12 @@ class MaxSingleTradeRule(Rule):
 
 
 def default_rules() -> list[Rule]:
-    """The ordered rule set. Values come from the RuleSet at evaluation time."""
+    """The ordered rule set. Values come from the RuleSet at evaluation time.
+
+    Note: turnover is an annual/cumulative portfolio constraint, not a per-batch post-trade
+    state property, so it is NOT a hard per-batch rule here (enforced over a rolling window
+    by the orchestrator). MaxSingleTradeRule still caps any single trade.
+    """
     return [
         CashNeverNegativeRule(),
         NoShortSellingRule(),
@@ -203,6 +208,5 @@ def default_rules() -> list[Rule]:
         ExclusionRule(),
         MinCashRule(),
         LiquidityRule(),
-        TurnoverRule(),
         MaxSingleTradeRule(),
     ]

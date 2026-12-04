@@ -27,7 +27,6 @@ def generate_clients(
 
     rng = np.random.default_rng(seed)
     sectors = sorted({i.sector for i in instruments})
-    asset_classes = sorted({i.asset_class for i in instruments})
 
     clients: list[Client] = []
     for idx in range(n):
@@ -37,9 +36,9 @@ def generate_clients(
         if sectors and rng.random() < 0.25:
             excluded_sectors = frozenset({sectors[int(rng.integers(0, len(sectors)))]})
 
+        # Asset classes are never excluded: every profile has a positive minimum band for
+        # equity/bond, so excluding a class would make the client infeasible.
         excluded_asset_classes: frozenset[str] = frozenset()
-        if len(asset_classes) > 1 and rng.random() < 0.15:
-            excluded_asset_classes = frozenset({asset_classes[int(rng.integers(0, len(asset_classes)))]})
 
         liquidity = Paise(int(rng.integers(0, 5_000_000)))
 

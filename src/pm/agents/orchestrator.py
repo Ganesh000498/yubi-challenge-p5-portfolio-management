@@ -12,6 +12,7 @@ from dataclasses import dataclass, field
 from pm.agents.allocator import Allocator
 from pm.agents.cashflow import CashFlowAgent
 from pm.agents.rebalancer import Rebalancer
+from pm.agents.risk_monitor import RiskMonitor
 from pm.compliance.rule_config import RuleSet
 from pm.compliance.scanner import PassiveScanner
 from pm.domain.models import Client, Instrument, Portfolio
@@ -46,6 +47,8 @@ class Orchestrator:
         rebalancer: Rebalancer | None = None,
         cashflow: CashFlowAgent | None = None,
         scanner: PassiveScanner | None = None,
+        risk_monitor: RiskMonitor | None = None,
+        risk_iters: int = 8,
     ) -> None:
         self._clients = clients
         self._ruleset = ruleset
@@ -58,6 +61,8 @@ class Orchestrator:
         self._rebalancer = rebalancer or Rebalancer()
         self._cashflow = cashflow or CashFlowAgent()
         self._scanner = scanner or PassiveScanner()
+        self._risk_monitor = risk_monitor or RiskMonitor()
+        self._risk_iters = risk_iters
 
     def run(self, n_days: int) -> RunSummary:
         summary = RunSummary(days=n_days, clients=len(self._clients))
@@ -88,11 +93,8 @@ class Orchestrator:
                     )
 
                 targets = self._allocator.target_weights(client, self._ruleset)
-                profile = self._ruleset.profiles[client.risk_profile]
-                total = portfolio.market_value_paise(prices)
-                max_issuer_paise = int(profile.max_single_issuer * total)
                 order = self._rebalancer.propose(
-                    client, portfolio, prices, self._instruments, targets, max_issuer_paise
+                    client, portfolio, prices, self._instruments, targets, self._ruleset
                 )
                 if order is not None:
                     res = self._gate.submit(day, client, portfolio, order, prices)
@@ -102,6 +104,22 @@ class Orchestrator:
                         summary.total_fills += len(res.fills)
                     else:
                         summary.rejected_orders += 1
+
+                # Cure residual passive drift (issuer/sector/grade/cash) compliantly.
+                for _ in range(self._risk_iters):
+                    cure = self._risk_monitor.propose(
+                        client, portfolio, self._ruleset, prices, self._instruments
+                    )
+                    if cure is None:
+                        break
+                    res = self._gate.submit(day, client, portfolio, cure, prices)
+                    if res.allowed:
+                        portfolio = res.portfolio
+                        summary.executed_orders += 1
+                        summary.total_fills += len(res.fills)
+                    else:
+                        summary.rejected_orders += 1
+                        break
 
                 scan = self._scanner.scan(client, portfolio, self._ruleset, prices, self._instruments)
                 summary.soft_breaches += len(scan.soft)

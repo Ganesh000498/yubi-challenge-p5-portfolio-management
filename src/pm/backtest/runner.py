@@ -28,16 +28,30 @@ INITIAL_CASH_PAISE: Paise = 10_000_000  # 100,000 rupees per client (ASSUMPTION)
 
 
 def default_universe() -> list[Instrument]:
-    """A small synthetic universe aligned to the equity/bond/cash bands (ASSUMPTION)."""
+    """A small synthetic universe spanning risk grades 1-7 with distinct issuers/sectors.
+
+    Designed so every client profile (conservative/moderate/aggressive) has enough low-grade
+    instruments to satisfy its asset-class bands and single-issuer cap. (ASSUMPTION.)
+    """
     return [
-        Instrument("eq_tech", "equity", "tech", "issA", 5, 1),
-        Instrument("eq_health", "equity", "health", "issB", 4, 1),
-        Instrument("eq_bank", "equity", "finance", "issC", 5, 1),
-        Instrument("eq_energy", "equity", "energy", "issD", 6, 1),
-        Instrument("bond_gov", "bond", "gov", "gov", 2, 1),
-        Instrument("bond_corp", "bond", "finance", "issE", 3, 1),
-        Instrument("bond_muni", "bond", "infra", "gov", 2, 1),
-        Instrument("bond_short", "bond", "gov", "gov", 1, 1),
+        Instrument("eq_blue", "equity", "tech", "issA", 2, 1),
+        Instrument("eq_util", "equity", "utility", "issB", 3, 1),
+        Instrument("eq_cons", "equity", "consumer", "issC", 3, 1),
+        Instrument("eq_staples", "equity", "staples", "issL", 2, 1),
+        Instrument("eq_telecom", "equity", "telecom", "issM", 3, 1),
+        Instrument("eq_health", "equity", "health", "issD", 4, 1),
+        Instrument("eq_bank", "equity", "finance", "issE", 5, 1),
+        Instrument("eq_energy", "equity", "energy", "issF", 6, 1),
+        Instrument("eq_ind", "equity", "industrial", "issN", 5, 1),
+        Instrument("eq_mat", "equity", "materials", "issO", 4, 1),
+        Instrument("bond_gov", "bond", "gov", "gov", 1, 1),
+        Instrument("bond_muni", "bond", "infra", "issG", 2, 1),
+        Instrument("bond_corp", "bond", "finance", "issH", 3, 1),
+        Instrument("bond_short", "bond", "treasury", "issI", 1, 1),
+        Instrument("bond_dev", "bond", "development", "issJ", 2, 1),
+        Instrument("bond_green", "bond", "green", "issK", 3, 1),
+        Instrument("bond_idx", "bond", "index", "issP", 2, 1),
+        Instrument("bond_smart", "bond", "smart", "issQ", 3, 1),
     ]
 
 
