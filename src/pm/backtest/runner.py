@@ -16,7 +16,7 @@ from pm.audit.trail import AuditTrail
 from pm.clients.generator import generate_clients
 from pm.compliance.rule_config import RuleSet, load_rules
 from pm.domain.money import Paise
-from pm.domain.models import Instrument, Portfolio
+from pm.domain.models import Client, Instrument, Portfolio
 from pm.execution.broker_sim import BrokerSimulator
 from pm.execution.gate import ExecutionGate
 from pm.execution.ledger import Ledger
@@ -80,6 +80,8 @@ class RunResult:
     portfolios: dict[str, Portfolio]
     ledger: Ledger
     audit: AuditTrail
+    prices_by_day: list[dict[str, int]]
+    clients: list[Client]
 
 
 def run_system(config_path: Path | str, ruleset: RuleSet | None = None) -> RunResult:
@@ -115,4 +117,74 @@ def run_system(config_path: Path | str, ruleset: RuleSet | None = None) -> RunRe
         portfolios=portfolios,
     )
     summary = orchestrator.run(n_days)
-    return RunResult(summary=summary, portfolios=portfolios, ledger=ledger, audit=audit)
+    prices_by_day = [simulator.prices_on(d) for d in range(n_days)]
+    return RunResult(
+        summary=summary,
+        portfolios=portfolios,
+        ledger=ledger,
+        audit=audit,
+        prices_by_day=prices_by_day,
+        clients=clients,
+    )
+
+
+def evaluate(config_path: Path | str, ruleset: RuleSet | None = None) -> dict[str, object]:
+    """Run the system and compute metrics for the managed portfolio vs baselines."""
+    from pm.agents.allocator import Allocator
+    from pm.backtest import baselines, metrics
+
+    res = run_system(config_path, ruleset)
+    ruleset = ruleset or load_rules()
+    instruments = {i.instrument_id: i for i in default_universe()}
+    alloc = Allocator()
+
+    # Managed aggregate value series (sum of client totals per day).
+    n_days = res.summary.days
+    managed = [
+        sum(res.summary.history[c.client_id][d]["total"] for c in res.clients)
+        for d in range(n_days)
+    ]
+
+    # Baselines aggregated across clients.
+    bh = [0] * n_days
+    ew = [0] * n_days
+    for c in res.clients:
+        weights = alloc.target_weights(c, ruleset)
+        bh_series = baselines.buy_and_hold_series(
+            list(instruments.values()), res.prices_by_day, INITIAL_CASH_PAISE, weights
+        )
+        ew_series = baselines.equal_weight_series(list(instruments.values()), res.prices_by_day, INITIAL_CASH_PAISE)
+        for d in range(n_days):
+            bh[d] += bh_series[d]
+            ew[d] += ew_series[d]
+
+    fills = res.ledger.fills
+    port_weights = [
+        {k: res.summary.history[c.client_id][d][k] / res.summary.history[c.client_id][d]["total"]
+         for k in ("equity", "bond", "cash")}
+        for c in res.clients for d in range(n_days)
+    ]
+    target_weights = [
+        {k: float(alloc.target_weights(c, ruleset).get(k, 0)) for k in ("equity", "bond", "cash")}
+        for c in res.clients for d in range(n_days)
+    ]
+
+    def block(series: list[int]) -> dict[str, float]:
+        rets = metrics.simple_returns(series)
+        return {
+            "annualized_return": metrics.annualized_return(series),
+            "volatility": metrics.volatility(rets),
+            "sharpe": metrics.sharpe(rets),
+            "max_drawdown": metrics.max_drawdown(series),
+        }
+
+    return {
+        "hard_breaches": res.summary.hard_breaches,
+        "executed_orders": res.summary.executed_orders,
+        "turnover_paise": metrics.turnover_paise(fills),
+        "transaction_costs_paise": metrics.transaction_costs_paise(fills),
+        "tracking_error": metrics.tracking_error(port_weights, target_weights),
+        "managed": block(managed),
+        "buy_and_hold": block(bh),
+        "equal_weight": block(ew),
+    }

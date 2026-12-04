@@ -31,6 +31,7 @@ class RunSummary:
     executed_orders: int = 0
     total_fills: int = 0
     per_client: dict[str, dict[str, int]] = field(default_factory=dict)
+    history: dict[str, list[dict[str, int]]] = field(default_factory=dict)
 
 
 class Orchestrator:
@@ -66,6 +67,7 @@ class Orchestrator:
 
     def run(self, n_days: int) -> RunSummary:
         summary = RunSummary(days=n_days, clients=len(self._clients))
+        history: dict[str, list[dict[str, int]]] = {c.client_id: [] for c in self._clients}
 
         for day in range(n_days):
             self._feed.advance(day)
@@ -125,6 +127,16 @@ class Orchestrator:
                 summary.soft_breaches += len(scan.soft)
                 summary.hard_breaches += len(scan.hard)
 
+                total = portfolio.market_value_paise(prices)
+                eq = sum(p.quantity * prices[i] for i, p in portfolio.positions.items()
+                         if self._instruments[i].asset_class == "equity")
+                bd = sum(p.quantity * prices[i] for i, p in portfolio.positions.items()
+                         if self._instruments[i].asset_class == "bond")
+                history[client.client_id].append(
+                    {"day": day, "total": total, "equity": eq, "bond": bd, "cash": portfolio.cash_paise}
+                )
+
                 self._portfolios[client.client_id] = portfolio
 
+        summary.history = history
         return summary
