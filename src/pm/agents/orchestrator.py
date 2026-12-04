@@ -1,1 +1,112 @@
-"""Orchestrator: schedules agents per client per day, collects proposals, submits to the gate."""
+"""Orchestrator: schedules agents per client per day and submits proposals to the gate.
+
+Per day, per client: apply cash flows (raising liquidity if needed), rebalance toward target
+weights, then run the passive scanner. All trades go through the gate; the gate is the only
+path to the ledger. Agents see only data up to day t via the DataFeed.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+
+from pm.agents.allocator import Allocator
+from pm.agents.cashflow import CashFlowAgent
+from pm.agents.rebalancer import Rebalancer
+from pm.compliance.rule_config import RuleSet
+from pm.compliance.scanner import PassiveScanner
+from pm.domain.models import Client, Instrument, Portfolio
+from pm.execution.gate import ExecutionGate
+from pm.execution.ledger import Ledger
+from pm.market.data_feed import DataFeed
+
+
+@dataclass
+class RunSummary:
+    days: int = 0
+    clients: int = 0
+    soft_breaches: int = 0
+    hard_breaches: int = 0
+    rejected_orders: int = 0
+    executed_orders: int = 0
+    total_fills: int = 0
+    per_client: dict[str, dict[str, int]] = field(default_factory=dict)
+
+
+class Orchestrator:
+    def __init__(
+        self,
+        clients: list[Client],
+        ruleset: RuleSet,
+        instruments: dict[str, Instrument],
+        gate: ExecutionGate,
+        ledger: Ledger,
+        feed: DataFeed,
+        portfolios: dict[str, Portfolio],
+        allocator: Allocator | None = None,
+        rebalancer: Rebalancer | None = None,
+        cashflow: CashFlowAgent | None = None,
+        scanner: PassiveScanner | None = None,
+    ) -> None:
+        self._clients = clients
+        self._ruleset = ruleset
+        self._instruments = instruments
+        self._gate = gate
+        self._ledger = ledger
+        self._feed = feed
+        self._portfolios = portfolios
+        self._allocator = allocator or Allocator()
+        self._rebalancer = rebalancer or Rebalancer()
+        self._cashflow = cashflow or CashFlowAgent()
+        self._scanner = scanner or PassiveScanner()
+
+    def run(self, n_days: int) -> RunSummary:
+        summary = RunSummary(days=n_days, clients=len(self._clients))
+
+        for day in range(n_days):
+            self._feed.advance(day)
+            prices = self._feed.prices()
+
+            for client in self._clients:
+                portfolio = self._portfolios[client.client_id]
+
+                net, raise_order = self._cashflow.propose(
+                    client, portfolio, prices, self._instruments, day
+                )
+                if raise_order is not None:
+                    res = self._gate.submit(day, client, portfolio, raise_order, prices)
+                    if res.allowed:
+                        portfolio = res.portfolio
+                        summary.executed_orders += 1
+                        summary.total_fills += len(res.fills)
+                    else:
+                        summary.rejected_orders += 1
+
+                if net != 0:
+                    self._ledger.adjust_cash(day, client.client_id, net)
+                    portfolio = Portfolio(
+                        client.client_id, portfolio.cash_paise + net, dict(portfolio.positions)
+                    )
+
+                targets = self._allocator.target_weights(client, self._ruleset)
+                profile = self._ruleset.profiles[client.risk_profile]
+                total = portfolio.market_value_paise(prices)
+                max_issuer_paise = int(profile.max_single_issuer * total)
+                order = self._rebalancer.propose(
+                    client, portfolio, prices, self._instruments, targets, max_issuer_paise
+                )
+                if order is not None:
+                    res = self._gate.submit(day, client, portfolio, order, prices)
+                    if res.allowed:
+                        portfolio = res.portfolio
+                        summary.executed_orders += 1
+                        summary.total_fills += len(res.fills)
+                    else:
+                        summary.rejected_orders += 1
+
+                scan = self._scanner.scan(client, portfolio, self._ruleset, prices, self._instruments)
+                summary.soft_breaches += len(scan.soft)
+                summary.hard_breaches += len(scan.hard)
+
+                self._portfolios[client.client_id] = portfolio
+
+        return summary

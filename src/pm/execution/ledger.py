@@ -31,9 +31,14 @@ class Ledger:
     def __init__(self) -> None:
         self._fills: list[Fill] = []
         self._initial_cash: dict[str, Paise] = {}
+        self._cash_adjustments: list[tuple[int, str, Paise]] = []
 
     def set_initial_cash(self, client_id: str, cash_paise: Paise) -> None:
         self._initial_cash[client_id] = cash_paise
+
+    def adjust_cash(self, day: int, client_id: str, amount_paise: Paise) -> None:
+        """Record a contribution (positive) or withdrawal (negative), in paise."""
+        self._cash_adjustments.append((day, client_id, amount_paise))
 
     def append(
         self,
@@ -73,8 +78,11 @@ class Ledger:
         return {k: v for k, v in pos.items() if v != 0}
 
     def cash_paise(self, client_id: str) -> Paise:
-        """Cash derived from initial cash and fills (buys debit, sells credit)."""
+        """Cash derived from initial cash, cash-flow adjustments, and fills."""
         cash: Paise = self._initial_cash.get(client_id, 0)
+        for _day, cid, amount in self._cash_adjustments:
+            if cid == client_id:
+                cash += amount
         for f in self._fills:
             if f.client_id != client_id:
                 continue

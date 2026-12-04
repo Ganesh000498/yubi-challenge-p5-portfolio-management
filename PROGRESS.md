@@ -24,6 +24,13 @@ A fresh session must be able to resume from AGENTS.md + this file alone.
   ExecutionGate (per-client lock = serialized, batch-atomic, only path to ledger).
   Tests: invariants 4 (reconcile, no phantom/duplicate fills, cash>=0), 9 (atomicity),
   12 (audit replay + rule ids). 22 passed; ruff + mypy clean.
+- Phase 4: Agents + orchestration + baseline run — Allocator (band midpoints, exclusions),
+  Rebalancer (cost-aware, lot-aligned, issuer-capped, cash-limited), CashFlowAgent
+  (contributions/withdrawals + liquidity raising), PassiveScanner (soft/hard bands),
+  Orchestrator (per client/day: cashflow -> rebalance -> scan, all via gate), runner + CLI.
+  Ledger extended with cash-flow adjustments (reconcile still exact). BASELINE RUNS:
+  `python -m pm.cli run` = 500 days x 50 clients in ~4s. 24 passed; ruff + mypy clean.
+  NOTE: naive baseline has many rejections/breaches; Phase 5 risk monitor cures to zero.
 
 ## Decisions approved by the user
 - Use the existing GitHub repo (cloned into this folder); user pushes, never the agent.
@@ -42,5 +49,6 @@ A fresh session must be able to resume from AGENTS.md + this file alone.
 - Phase 0: d7244942919d5ddad6fafb70972612ddc2b78bcf (pushed to origin/main).
 - Phase 1: 69a65567f6a24bcd94b269dbff1e8d219ef176b5 (commit after approval; not yet pushed).
 - Phase 2: 98cf8dff214c95d788f0a122580140e68e07c109 (commit after approval; not yet pushed).
-- Phase 3: pending (commit after user approval).
+- Phase 3: 3447f0ef3e6fc766d5ce51af050dc383771418fc (commit after approval; not yet pushed).
+- Phase 4: pending (commit after user approval).
 - Push command (user runs): `git push origin main`

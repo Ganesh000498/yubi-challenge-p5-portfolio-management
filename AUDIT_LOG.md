@@ -28,3 +28,12 @@ SUBMISSION.md section 8 (AI Assistance Audit Log).
   every referenced instrument to have a price.
 - Fix: replaced the open-ended dict strategy with `st.fixed_dictionaries` that always prices
   every instrument. Tests then pass (19 passed); no test was weakened.
+
+### phase 4 — Recurrence of the parents-index path bug (runner)
+- What was wrong: `DEFAULT_SCENARIO` in `backtest/runner.py` used `parents[2]` (-> `src/`),
+  so the default scenario path resolved to `src/config/scenarios/default.yaml`.
+- Symptom: `FileNotFoundError` in the baseline end-to-end test.
+- Diagnosis: same root cause as the Phase 2 `rule_config` bug: for a file at
+  `src/pm/<pkg>/<file>.py`, the repo root is `parents[3]`, not `parents[2]`.
+- Fix: changed to `parents[3]`. Note for the future: centralize repo-root resolution in one
+  helper to avoid this class of mistake recurring.
