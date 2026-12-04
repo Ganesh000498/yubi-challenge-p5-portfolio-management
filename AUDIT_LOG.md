@@ -57,3 +57,14 @@ SUBMISSION.md section 8 (AI Assistance Audit Log).
   classes; rebalancer filters excluded sectors; rebalancer AND risk monitor target SOFT caps
   (inside hard) with headroom; universe expanded to low-grade equity/bond with distinct
   issuers so every profile is feasible. Result: 50x500 run -> hard_breaches=0, rejected=0.
+
+### phase 8 — Makefile omitted dev extras (user hit this in WSL)
+- What was wrong: `test`/`lint`/`typecheck` targets ran `uv run pytest|ruff|mypy` without
+  `--extra dev`, so `uv` never installed the dev dependencies.
+- Symptom: `error: Failed to spawn: pytest  cause: No such file or directory (os error 2)`
+  on a fresh WSL checkout (`make test`).
+- Diagnosis: pytest/ruff/mypy are declared under the `dev` optional-dependency group; a plain
+  `uv run` only installs the default deps. The Windows runs had used `--extra dev` manually,
+  masking the Makefile bug.
+- Fix: added `--extra dev` to the `test`, `lint`, and `typecheck` targets. `uv` now auto-syncs
+  the dev deps on first run in any clean environment.

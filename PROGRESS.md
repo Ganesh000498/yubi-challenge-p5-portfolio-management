@@ -48,6 +48,8 @@ A fresh session must be able to resume from AGENTS.md + this file alone.
   post-trade states), CLI `bench` (full-run wall time + latency + charts). BENCH:
   full_run 25.2s (<3min), check latency p50 0.042ms / p99 0.195ms (n=2000),
   hard_breaches=0, executed_orders=22996. 37 passed; ruff + mypy clean.
+- Phase 8: Submission — SUBMISSION.md (<=800 words, 8-section template + AI audit log,
+  candidate details), Makefile dev-extras fix, AUDIT_LOG entry. Target commit = code commit.
 
 ## Decisions approved by the user
 - Use the existing GitHub repo (cloned into this folder); user pushes, never the agent.
@@ -71,4 +73,5 @@ A fresh session must be able to resume from AGENTS.md + this file alone.
 - Phase 5: e02c33826ce0ab4c211e3aeeb56632104ae32518 (pushed to origin/main).
 - Phase 6: 316b8160174c59eda60e5462ee252019052a00c9 (committed; not yet pushed).
 - Phase 7: committed locally (see `git log`); not yet pushed.
+- Phase 8: committed locally (see `git log`); not yet pushed.
 - Push command (user runs): `git push origin main`
