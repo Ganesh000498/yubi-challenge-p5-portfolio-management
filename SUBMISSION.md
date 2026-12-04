@@ -40,11 +40,19 @@ Concurrency: per-client serialized gate, all-or-nothing batches.
 
 ## 6. Empirical Benchmarks & Performance Metrics
 Environment: Python 3.11, seed 12345, 50 clients x 500 days, development laptop.
-Full run: 25.2s (<3 min). Compliance check latency p50=0.042ms, p99=0.195ms (n=2000).
+Full run 25.2s (<3 min). Compliance latency p50=0.042ms, p99=0.195ms (n=2000).
 Executed orders=22996, rejected=0, fills=43956, soft breaches=15, HARD BREACHES=0.
-Risk-adjusted (managed vs baselines): Sharpe -0.40, max drawdown 29.5%, tracking error 0.085,
-turnover 1.38e9 paise, costs 4.4e7 paise. ABLATION: ungated agents produce many breaches;
-gated system produces 0. Tests: 37 passed.
+
+| Strategy | Annual return | Sharpe | Max drawdown |
+|---|---|---|---|
+| Managed | -3.8% | -0.40 | 29.5% |
+| Buy-and-hold | -0.1% | 0.01 | 27.3% |
+| Equal-weight | -0.5% | -0.03 | 30.4% |
+
+Managed trails buy-and-hold by ~3.7 pts/yr: the crash-heavy synthetic market punishes active
+rebalancing, and turnover (1.38e9 paise) plus costs (4.4e7 paise) are the likely drag; raising
+the rebalancer cost threshold to cut turnover is a possible improvement.
+ABLATION (120 days x 10 clients): ungated agents = 34,632 hard breaches; gated = 0. Tests: 37 passed.
 
 ## 7. Trade-Off Analysis & Scalability Limits
 Compliance is a pure function (simple, defensible, testable) but recomputes the full post-trade
@@ -55,7 +63,8 @@ no real settlement, corporate actions, or taxes; synthetic universe and rule val
 ASSUMPTIONS, not regulation.
 
 ## 8. AI Assistance Audit Log (Mandatory)
-AI wrote all code; the user caught/fixed issues via tests. Real entries (see AUDIT_LOG.md):
+AI tools used: Cursor and Kilo Code (CLI) and the models behind them (Claude, via
+OpenRouter). All code was AI-generated and verified by the test suite. Real entries (see AUDIT_LOG.md):
 - Wrong repo-root index (`parents[2]` vs `parents[3]`) in default rules/scenario paths;
   symptom FileNotFoundError; fixed to `parents[3]`.
 - Hypothesis price strategy omitted referenced instruments -> KeyError; fixed with
@@ -63,3 +72,4 @@ AI wrote all code; the user caught/fixed issues via tests. Real entries (see AUD
 - Rebalancer/risk-monitor/universe inconsistency caused tens of thousands of hard breaches;
   fixed by removing per-batch turnover, targeting SOFT caps with headroom, filtering
   exclusions, and adding low-grade equity so every profile is feasible -> hard_breaches=0.
+- Makefile omitted dev extras -> `pytest` not found on a fresh WSL checkout; fixed with `--extra dev`.

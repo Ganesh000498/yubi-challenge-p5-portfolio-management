@@ -7,12 +7,19 @@ state before execution.
 
 ## Quick start
 ```bash
-make run     # end-to-end run on sample data (< 3 min)
+make run     # end-to-end run on sample data (< 3 min)  [needs uv]
 make test    # invariant + unit + property + adversarial tests
 make bench   # benchmarks + ablation
 ```
 
+### Run with Docker (no uv needed)
+```bash
+docker build -t yubi-p5 .
+docker run --rm yubi-p5 run --config data/sample/scenario.sample.yaml
+```
+
 ## Architecture
+![Architecture](docs/architecture.png)
 ```
 src/pm/
   domain/      money (integer paise), models
@@ -28,6 +35,14 @@ config/        rules/*.yaml (versioned), scenarios/*.yaml
 data/sample/   small seeded example configs
 tests/         unit/ invariants/ property/ adversarial/
 ```
+
+## Daily execution flow
+![Daily execution flow](docs/daily_flow.png)
+Per day, per client: apply cash flows (raising liquidity via a sell if needed), rebalance
+toward target weights, then a sell-only risk-monitor cure loop for residual drift. Every
+proposal passes through the batch-atomic gate, which validates the POST-TRADE state: ALLOW
+executes via the broker and appends to the ledger; REJECT logs the rule id/reason and leaves
+the portfolio unchanged.
 
 ## Key design rules
 - Compliance `check()` is a **pure function**; evaluates post-trade state; never mutates input.

@@ -16,6 +16,7 @@ COPY data ./data
 
 # src/ layout: make the package importable without an install step.
 ENV PYTHONPATH=/app/src
+ENV PATH="/app/.venv/bin:$PATH"
 ENV PYTHONDONTWRITEBYTECODE=1
 ENV PYTHONUNBUFFERED=1
 

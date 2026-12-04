@@ -62,16 +62,19 @@ A fresh session must be able to resume from AGENTS.md + this file alone.
 ## Open assumptions (to confirm before Phase 8 / submission)
 - "Compliance breach" = hard-limit violation; "unsuitable trade" = engine REJECT.
 - Instrument universe, profile bands, and rule numbers are illustrative, not regulatory.
-- Base image pinned by version; digest pinning pending (docker not verified locally).
+- Base image `python:3.11.18-slim-bookworm` verified present on Docker Hub; digest pin optional.
+- Docker build/run not executed locally (docker not installed on the dev host); Dockerfile
+  sets `PATH=/app/.venv/bin` so the synced venv is used.
 
 ## Commit SHA
 - Phase 0: d7244942919d5ddad6fafb70972612ddc2b78bcf (pushed to origin/main).
-- Phase 1: 69a65567f6a24bcd94b269dbff1e8d219ef176b5 (commit after approval; not yet pushed).
-- Phase 2: 98cf8dff214c95d788f0a122580140e68e07c109 (commit after approval; not yet pushed).
-- Phase 3: 3447f0ef3e6fc766d5ce51af050dc383771418fc (commit after approval; not yet pushed).
+- Phase 1: 69a65567f6a24bcd94b269dbff1e8d219ef176b5 (pushed to origin/main).
+- Phase 2: 98cf8dff214c95d788f0a122580140e68e07c109 (pushed to origin/main).
+- Phase 3: 3447f0ef3e6fc766d5ce51af050dc383771418fc (pushed to origin/main).
 - Phase 4: b66d68cc271fd68fd093dab7298be31f4eb662c8 (pushed to origin/main).
 - Phase 5: e02c33826ce0ab4c211e3aeeb56632104ae32518 (pushed to origin/main).
-- Phase 6: 316b8160174c59eda60e5462ee252019052a00c9 (committed; not yet pushed).
-- Phase 7: committed locally (see `git log`); not yet pushed.
-- Phase 8: committed locally (see `git log`); not yet pushed.
+- Phase 6: 316b8160174c59eda60e5462ee252019052a00c9 (pushed to origin/main).
+- Phase 7: 3d3858f (pushed to origin/main).
+- Phase 8: 3894931 (code) + 45bf8a4 (docs) (pushed to origin/main).
+- Final HEAD at submission: 45bf8a4059cd791309aa2fed4c4bc4f3a9634f78.
 - Push command (user runs): `git push origin main`
