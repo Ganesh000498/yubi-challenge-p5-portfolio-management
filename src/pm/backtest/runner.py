@@ -128,6 +128,55 @@ def run_system(config_path: Path | str, ruleset: RuleSet | None = None) -> RunRe
     )
 
 
+def measure_check_latency(
+    ruleset: RuleSet | None = None,
+    instruments: dict[str, Instrument] | None = None,
+    n: int = 2000,
+    seed: int = 0,
+) -> dict[str, float]:
+    """Measure compliance check() latency (p50/p99) over random post-trade states."""
+    import time
+
+    import numpy as np
+
+    from pm.compliance.engine import check
+    from pm.domain.models import BUY, SELL, Client, Portfolio, Position, Trade
+
+    ruleset = ruleset or load_rules()
+    instruments = instruments or {i.instrument_id: i for i in default_universe()}
+    ids = list(instruments)
+    profiles = list(ruleset.profiles)
+    rng = np.random.default_rng(seed)
+
+    samples: list[float] = []
+    for _ in range(n):
+        client = Client(client_id="c", risk_profile=profiles[int(rng.integers(0, len(profiles)))], horizon_days=500)
+        cash = int(rng.integers(0, 2_000_000))
+        positions = {
+            iid: Position(iid, int(rng.integers(0, 50)), 10_000)
+            for iid in ids
+            if rng.random() < 0.5
+        }
+        portfolio = Portfolio(client_id="c", cash_paise=cash, positions=positions)
+        prices = {iid: int(rng.integers(5_000, 20_000)) for iid in ids}
+        trades = tuple(
+            Trade(
+                ids[int(rng.integers(0, len(ids)))],
+                BUY if rng.random() < 0.5 else SELL,
+                int(rng.integers(1, 20)),
+            )
+            for _ in range(int(rng.integers(0, 4)))
+        )
+        t0 = time.perf_counter()
+        check(portfolio, trades, client, ruleset, prices, instruments)
+        samples.append((time.perf_counter() - t0) * 1000.0)
+
+    samples.sort()
+    p50 = samples[len(samples) // 2]
+    p99 = samples[min(int(len(samples) * 0.99), len(samples) - 1)]
+    return {"n": float(n), "p50_ms": p50, "p99_ms": p99}
+
+
 def evaluate(config_path: Path | str, ruleset: RuleSet | None = None) -> dict[str, object]:
     """Run the system and compute metrics for the managed portfolio vs baselines."""
     from pm.agents.allocator import Allocator

@@ -43,6 +43,11 @@ A fresh session must be able to resume from AGENTS.md + this file alone.
   Anti-trivial evidence: executed_orders>0, turnover>0, tracking error finite.
   Full-run metrics: managed Sharpe -0.40, maxDD 29.5%, TE 0.085, 0 hard breaches,
   turnover 1.38e9 paise, costs 4.4e7 paise. 35 passed; ruff + mypy clean.
+- Phase 7: Benchmarks + reporting — report.generate_report() (equity-curve + drawdown
+  PNGs via matplotlib Agg), runner.measure_check_latency() (p50/p99 over random
+  post-trade states), CLI `bench` (full-run wall time + latency + charts). BENCH:
+  full_run 25.2s (<3min), check latency p50 0.042ms / p99 0.195ms (n=2000),
+  hard_breaches=0, executed_orders=22996. 37 passed; ruff + mypy clean.
 
 ## Decisions approved by the user
 - Use the existing GitHub repo (cloned into this folder); user pushes, never the agent.
@@ -64,5 +69,6 @@ A fresh session must be able to resume from AGENTS.md + this file alone.
 - Phase 3: 3447f0ef3e6fc766d5ce51af050dc383771418fc (commit after approval; not yet pushed).
 - Phase 4: b66d68cc271fd68fd093dab7298be31f4eb662c8 (pushed to origin/main).
 - Phase 5: e02c33826ce0ab4c211e3aeeb56632104ae32518 (pushed to origin/main).
-- Phase 6: pending (commit after user approval).
+- Phase 6: 316b8160174c59eda60e5462ee252019052a00c9 (committed; not yet pushed).
+- Phase 7: committed locally (see `git log`); not yet pushed.
 - Push command (user runs): `git push origin main`

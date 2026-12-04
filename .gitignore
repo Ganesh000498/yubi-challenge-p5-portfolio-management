@@ -18,4 +18,5 @@ build/
 .idea/
 .vscode/
 data/generated/
+reports/
 Yubi_Assignment.pdf
