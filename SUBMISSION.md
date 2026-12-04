@@ -3,7 +3,7 @@
 Candidate Name: Ganesh V
 Institution & Roll Identifier: Madras Institute of Technology, Anna University | 2023503045
 GitHub Repository Link: https://github.com/Ganesh000498/yubi-challenge-p5-portfolio-management
-Target Commit Hash: 389493170cb241e45c3487fc3147f98185953de6
+Target Commit Hash: d3ec34236c14328e53dc52524326ea36c9a982ba
 
 ## 1. Problem Definition
 Continuously manage 50 distinct client portfolios over a simulated two-year horizon
@@ -63,8 +63,11 @@ no real settlement, corporate actions, or taxes; synthetic universe and rule val
 ASSUMPTIONS, not regulation.
 
 ## 8. AI Assistance Audit Log (Mandatory)
-AI tools used: Cursor and Kilo Code (CLI) and the models behind them (Claude, via
-OpenRouter). All code was AI-generated and verified by the test suite. Real entries (see AUDIT_LOG.md):
+AI tools used (detailed): Kilo Code, used as the VS Code extension, was the primary coding
+agent for the entire implementation (design, code, tests, docs); the model behind it in this
+project was Claude (Opus 4.x, via OpenRouter). Cursor was used only to create AGENTS.md (the
+project brief), not to write any code. No Antigravity or other AI coding tools were used.
+All code was AI-generated under human direction and verified by the test suite. Real entries (see AUDIT_LOG.md):
 - Wrong repo-root index (`parents[2]` vs `parents[3]`) in default rules/scenario paths;
   symptom FileNotFoundError; fixed to `parents[3]`.
 - Hypothesis price strategy omitted referenced instruments -> KeyError; fixed with
