@@ -11,4 +11,20 @@ SUBMISSION.md section 8 (AI Assistance Audit Log).
 - Diagnosis:
 - Fix:
 
-<!-- No entries yet. Phase 0 is scaffolding only. -->
+### phase 2 — Wrong repo-root index in default rules path
+- What was wrong: `DEFAULT_RULES_PATH` used `Path(__file__).resolve().parents[2]`, which
+  resolves to `src/`, so the loader looked for `src/config/rules/v1.yaml`.
+- Symptom: `FileNotFoundError: .../src/config/rules/v1.yaml` during test collection.
+- Diagnosis: `__file__` is `src/pm/compliance/rule_config.py`; parents[2] is `src`, not the
+  repo root. The config lives at `<root>/config/...`.
+- Fix: use `parents[3]` (repo root). Verified correct for both the src/ layout and the
+  Docker image (`/app/src/...` -> `/app/config/...`).
+
+### phase 2 — Inconsistent Hypothesis price strategy
+- What was wrong: the `prices` strategy could generate a dict missing instruments that
+  positions/trades referenced, so the engine raised `KeyError` (not a compliance result).
+- Symptom: 3 property tests failed with `KeyError: 'eq1'`; falsifying examples had `prices={}`.
+- Diagnosis: test-data generation bug, not an engine bug. Soundness/metamorphic tests need
+  every referenced instrument to have a price.
+- Fix: replaced the open-ended dict strategy with `st.fixed_dictionaries` that always prices
+  every instrument. Tests then pass (19 passed); no test was weakened.

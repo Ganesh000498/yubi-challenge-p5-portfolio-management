@@ -11,6 +11,13 @@ A fresh session must be able to resume from AGENTS.md + this file alone.
   (regimes incl. crash window, deterministic per seed); no-look-ahead DataFeed
   (one-way cursor, LookAheadError). Tests: money rounding, ledger reconciliation,
   invariant 8 (poisoned future), simulator determinism, crash drawdown. 15 passed.
+- Phase 2: Compliance engine — config-driven rule classes (asset bands, issuer/sector
+  concentration, risk grade, exclusions, min cash, liquidity, turnover, trade size,
+  no short/leverage, cash>=0); versioned YAML loader (Decimal via str, never float);
+  pure check() on POST-TRADE state (deep-copies input, all-or-nothing, non-positive
+  value rejected). Independent Fraction-based oracle + Hypothesis tests for invariants
+  1 (soundness), 3 (no mutation on reject), 10 (metamorphic scaling), 11 (boundary
+  exactness). 19 passed; ruff + mypy clean. AUDIT_LOG: 2 entries.
 
 ## Decisions approved by the user
 - Use the existing GitHub repo (cloned into this folder); user pushes, never the agent.
@@ -27,5 +34,6 @@ A fresh session must be able to resume from AGENTS.md + this file alone.
 
 ## Commit SHA
 - Phase 0: d7244942919d5ddad6fafb70972612ddc2b78bcf (pushed to origin/main).
-- Phase 1: pending (commit after user approval).
+- Phase 1: 69a65567f6a24bcd94b269dbff1e8d219ef176b5 (commit after approval; not yet pushed).
+- Phase 2: pending (commit after user approval).
 - Push command (user runs): `git push origin main`

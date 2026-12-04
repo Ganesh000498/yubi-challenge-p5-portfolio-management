@@ -15,6 +15,7 @@ profiles:
     max_sector: 0.30
     max_risk_grade: 3
     min_cash: 0.05
+    min_liquidity: 0.10
     turnover_cap_annual: 0.60
     max_single_trade: 0.15
   moderate:
@@ -26,6 +27,7 @@ profiles:
     max_sector: 0.40
     max_risk_grade: 5
     min_cash: 0.03
+    min_liquidity: 0.05
     turnover_cap_annual: 0.80
     max_single_trade: 0.20
   aggressive:
@@ -37,9 +39,12 @@ profiles:
     max_sector: 0.50
     max_risk_grade: 7
     min_cash: 0.01
+    min_liquidity: 0.02
     turnover_cap_annual: 1.20
     max_single_trade: 0.25
 global_rules:
   no_short_selling: true
   no_leverage: true
   cash_never_negative: true
+  # Asset classes counted as the liquid bucket (config, not code).
+  liquidity_classes: [cash]
