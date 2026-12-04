@@ -1,0 +1,1 @@
+"""Execution layer: serialized gate, broker simulator, append-only ledger."""

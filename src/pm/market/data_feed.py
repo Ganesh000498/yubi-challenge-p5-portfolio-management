@@ -1,0 +1,1 @@
+"""Read-only data feed exposing ONLY data up to day t (no look-ahead)."""

@@ -1,0 +1,1 @@
+"""Rule classes. Rules are data-driven; each rule can evaluate a post-trade portfolio state."""

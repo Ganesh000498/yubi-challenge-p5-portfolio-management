@@ -1,0 +1,1 @@
+"""Append-only audit trail: records every proposal, decision, and reason; replayable."""

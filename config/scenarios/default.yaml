@@ -1,0 +1,11 @@
+# ASSUMPTION: synthetic scenario parameters for reproducible local runs.
+version: 1
+seed: 12345
+horizon_days: 500
+num_clients: 50
+market:
+  regimes:
+    - {name: bull, length: 150, drift: 0.0008, vol: 0.010}
+    - {name: bear, length: 100, drift: -0.0012, vol: 0.020}
+    - {name: crash, length: 20, drift: -0.0100, vol: 0.040}
+    - {name: recovery, length: 230, drift: 0.0010, vol: 0.012}

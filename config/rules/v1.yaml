@@ -1,0 +1,45 @@
+# ASSUMPTION: illustrative rule values, NOT taken from any real regulation.
+# These are config (data), not code constants. Versioned; the engine reads them at load time.
+version: 1
+boundary:
+  # A trade landing exactly on a hard limit is ALLOWED (inclusive <= / >=).
+  hard_limit_inclusive: true
+  soft_limit_inclusive: false
+profiles:
+  conservative:
+    asset_class_bands:
+      equity: {min: 0.20, max: 0.40}
+      bond: {min: 0.40, max: 0.60}
+      cash: {min: 0.05, max: 0.20}
+    max_single_issuer: 0.10
+    max_sector: 0.30
+    max_risk_grade: 3
+    min_cash: 0.05
+    turnover_cap_annual: 0.60
+    max_single_trade: 0.15
+  moderate:
+    asset_class_bands:
+      equity: {min: 0.30, max: 0.60}
+      bond: {min: 0.30, max: 0.50}
+      cash: {min: 0.03, max: 0.15}
+    max_single_issuer: 0.15
+    max_sector: 0.40
+    max_risk_grade: 5
+    min_cash: 0.03
+    turnover_cap_annual: 0.80
+    max_single_trade: 0.20
+  aggressive:
+    asset_class_bands:
+      equity: {min: 0.50, max: 0.80}
+      bond: {min: 0.10, max: 0.30}
+      cash: {min: 0.01, max: 0.10}
+    max_single_issuer: 0.20
+    max_sector: 0.50
+    max_risk_grade: 7
+    min_cash: 0.01
+    turnover_cap_annual: 1.20
+    max_single_trade: 0.25
+global_rules:
+  no_short_selling: true
+  no_leverage: true
+  cash_never_negative: true

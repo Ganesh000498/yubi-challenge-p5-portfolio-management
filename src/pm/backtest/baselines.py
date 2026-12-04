@@ -1,0 +1,1 @@
+"""Baselines: buy-and-hold and equal-weight, for comparison and anti-trivial evidence."""

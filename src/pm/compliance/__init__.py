@@ -1,0 +1,1 @@
+"""Compliance layer: config-driven rules, pure check engine, versioned loader, scanner."""

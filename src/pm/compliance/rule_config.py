@@ -1,0 +1,1 @@
+"""Versioned YAML/JSON rule-set loader. Adding/changing a rule must not require code changes."""

@@ -1,0 +1,1 @@
+"""Broker simulator: lot sizes, transaction costs, and cash settlement."""

@@ -1,0 +1,1 @@
+"""Audit layer: append-only, replayable trail of every proposal, decision, and reason."""

@@ -1,0 +1,1 @@
+"""Rogue agent (tests only): proposes illegal trades; 100% must be rejected by the engine."""

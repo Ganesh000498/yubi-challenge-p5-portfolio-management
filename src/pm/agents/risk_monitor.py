@@ -1,0 +1,1 @@
+"""Risk monitor: soft-limit warnings, drawdown triggers, and de-risking proposals."""

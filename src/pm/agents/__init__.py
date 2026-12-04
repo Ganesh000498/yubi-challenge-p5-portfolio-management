@@ -1,0 +1,1 @@
+"""Agents layer: deterministic proposal-only agents plus orchestrator and test rogue."""

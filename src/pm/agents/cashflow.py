@@ -1,0 +1,1 @@
+"""Cash-flow agent: handles contributions/withdrawals; raises liquidity in a compliant order."""

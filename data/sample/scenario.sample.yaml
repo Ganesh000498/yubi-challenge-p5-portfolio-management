@@ -1,0 +1,7 @@
+# Sample scenario config (small, seeded). This file is a static example for `make run`.
+# The full evaluation scenario is GENERATED from a seed, not hand-tuned (see src/pm/clients).
+include: ../../config/scenarios/default.yaml
+sample:
+  seed: 12345
+  horizon_days: 500
+  num_clients: 50

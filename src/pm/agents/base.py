@@ -1,0 +1,1 @@
+"""Base agent: deterministic proposal interface. Agents emit proposals only."""

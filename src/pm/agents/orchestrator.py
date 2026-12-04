@@ -1,0 +1,1 @@
+"""Orchestrator: schedules agents per client per day, collects proposals, submits to the gate."""

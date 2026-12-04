@@ -1,0 +1,1 @@
+"""Adversarial scenario tests (crashes, drift, oversized withdrawals, rule tightening)."""
