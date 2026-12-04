@@ -18,6 +18,12 @@ A fresh session must be able to resume from AGENTS.md + this file alone.
   value rejected). Independent Fraction-based oracle + Hypothesis tests for invariants
   1 (soundness), 3 (no mutation on reject), 10 (metamorphic scaling), 11 (boundary
   exactness). 19 passed; ruff + mypy clean. AUDIT_LOG: 2 entries.
+- Phase 3: Execution layer — seeded 50-client generator (distinct profiles/restrictions/
+  cash-flows, numpy Generator); BrokerSimulator (lot validation, bps+min fee, cash
+  settlement, atomic batch); AuditTrail (append-only, replayable, rule ids + reasons);
+  ExecutionGate (per-client lock = serialized, batch-atomic, only path to ledger).
+  Tests: invariants 4 (reconcile, no phantom/duplicate fills, cash>=0), 9 (atomicity),
+  12 (audit replay + rule ids). 22 passed; ruff + mypy clean.
 
 ## Decisions approved by the user
 - Use the existing GitHub repo (cloned into this folder); user pushes, never the agent.
@@ -35,5 +41,6 @@ A fresh session must be able to resume from AGENTS.md + this file alone.
 ## Commit SHA
 - Phase 0: d7244942919d5ddad6fafb70972612ddc2b78bcf (pushed to origin/main).
 - Phase 1: 69a65567f6a24bcd94b269dbff1e8d219ef176b5 (commit after approval; not yet pushed).
-- Phase 2: pending (commit after user approval).
+- Phase 2: 98cf8dff214c95d788f0a122580140e68e07c109 (commit after approval; not yet pushed).
+- Phase 3: pending (commit after user approval).
 - Push command (user runs): `git push origin main`
