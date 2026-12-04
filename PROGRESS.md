@@ -5,6 +5,12 @@ A fresh session must be able to resume from AGENTS.md + this file alone.
 ## Phases completed
 - Phase 0: Scaffold (repo layout, pyproject + uv.lock, Dockerfile, Makefile, module stubs,
   config + data/sample, AUDIT_LOG.md, PROGRESS.md, README/SUBMISSION skeletons).
+- Phase 1: Domain core — integer-paise money + Decimal ratio rounding (ROUND_HALF_UP,
+  float rejected); models (Client, Portfolio, Position, Instrument, Trade, Order,
+  CashFlowEvent); append-only Ledger with exact reconcile(); seeded MarketSimulator
+  (regimes incl. crash window, deterministic per seed); no-look-ahead DataFeed
+  (one-way cursor, LookAheadError). Tests: money rounding, ledger reconciliation,
+  invariant 8 (poisoned future), simulator determinism, crash drawdown. 15 passed.
 
 ## Decisions approved by the user
 - Use the existing GitHub repo (cloned into this folder); user pushes, never the agent.
@@ -20,4 +26,6 @@ A fresh session must be able to resume from AGENTS.md + this file alone.
 - Base image pinned by version; digest pinning pending (docker not verified locally).
 
 ## Commit SHA
-- Pending (to be filled after `make test` is green and the user approves the commit).
+- Phase 0: d7244942919d5ddad6fafb70972612ddc2b78bcf (pushed to origin/main).
+- Phase 1: pending (commit after user approval).
+- Push command (user runs): `git push origin main`
